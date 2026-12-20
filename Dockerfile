@@ -69,6 +69,15 @@ RUN set -eux; \
     grep -Fq 'BuildAddedX25519MLKEM768HandshakeState' component/tls/utls.go; \
     echo "Reality X25519MLKEM768 patch applied and verified"
 
+RUN set -eux; \
+    PATCH=/tmp/mihomo-goroutines-leak.patch; \
+    git apply --check "$PATCH"; \
+    git apply "$PATCH"; \
+    grep -Fq 'createOrGetLocalConn' listener/tproxy/packet.go; \
+    grep -Fq 'HandleUDPPacket' listener/tproxy/packet_test.go; \
+    git diff --check; \
+    echo "Goroutines leak patch applied and verified"
+
 RUN set -eu; \
     sed -i \
         -e 's/hello\.SessionId\[0\] = 1/hello.SessionId[0] = 26/' \
